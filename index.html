@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 Quiz di Natale 🎅</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,sans-serif}
+body{background:linear-gradient(135deg,#0b3d2e,#14532d,#7f1d1d);min-height:100vh;color:#fff;overflow-x:hidden;display:flex;align-items:center;justify-content:center;padding:16px}
+.snow{position:fixed;top:-10px;color:#fff;pointer-events:none;animation:fall linear infinite;z-index:1}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.card{background:rgba(255,255,255,.96);color:#1f2937;width:100%;max-width:560px;border-radius:24px;padding:28px 24px;box-shadow:0 20px 50px rgba(0,0,0,.45);position:relative;z-index:2;text-align:center;border:4px solid #fbbf24}
+h1{font-size:2rem;color:#b91c1c;margin-bottom:8px}
+.sub{color:#4b5563;margin-bottom:20px;line-height:1.5}
+.btn{background:#b91c1c;color:#fff;border:none;padding:15px 32px;font-size:1.1rem;font-weight:700;border-radius:999px;cursor:pointer;box-shadow:0 6px 0 #7f1d1d;transition:.15s}
+.btn:hover{transform:translateY(-2px);background:#dc2626}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.top{display:flex;justify-content:space-between;font-weight:700;margin-bottom:12px;color:#065f46;font-size:.95rem;flex-wrap:wrap;gap:8px}
+.bar{height:12px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin-bottom:8px}
+.fill{height:100%;background:linear-gradient(90deg,#16a34a,#fbbf24,#dc2626);width:100%;transition:width .1s linear}
+.prog{height:8px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin-bottom:20px}
+.pfill{height:100%;background:#16a34a;transition:width .3s}
+.q{font-size:1.25rem;font-weight:700;line-height:1.45;margin-bottom:20px;min-height:70px}
+.opt{display:block;width:100%;text-align:left;background:#f9fafb;border:2px solid #d1d5db;padding:14px 16px;margin:10px 0;border-radius:14px;font-size:1rem;cursor:pointer;transition:.15s;color:#1f2937}
+.opt:hover:not(:disabled){border-color:#16a34a;background:#f0fdf4;transform:scale(1.01)}
+.opt:disabled{cursor:default;opacity:.95}
+.opt.ok{background:#dcfce7;border-color:#16a34a;font-weight:700}
+.opt.no{background:#fee2e2;border-color:#dc2626;font-weight:700}
+.exp{background:#fffbeb;border:2px dashed #f59e0b;border-radius:14px;padding:14px;margin:16px 0;line-height:1.5;font-size:.98rem}
+.hidden{display:none!important}
+.big{font-size:4rem;margin:10px 0}
+.score{font-size:2.4rem;font-weight:800;color:#b91c1c}
+.title{font-size:1.5rem;font-weight:800;color:#065f46;margin:8px 0}
+@media(max-width:480px){h1{font-size:1.6rem}.q{font-size:1.1rem}.card{padding:22px 16px}}
+</style>
+</head>
+<body>
+<div class="card">
+<div id="start">
+<div class="big">🎄🎅🎁</div>
+<h1>Quiz di Natale</h1>
+<p class="sub">20 domande su tradizioni, canzoni e curiosità natalizie.<br>Hai <b>20 secondi</b> per ogni domanda. Buona fortuna! ⭐</p>
+<button class="btn" onclick="startGame()">▶ Inizia il Quiz</button>
+</div>
+<div id="game" class="hidden">
+<div class="top"><span id="count"></span><span id="score"></span><span id="timer"></span></div>
+<div class="bar"><div class="fill" id="tbar"></div></div>
+<div class="prog"><div class="pfill" id="pbar"></div></div>
+<div class="q" id="question"></div>
+<div id="options"></div>
+<div class="exp hidden" id="explain"></div>
+<button class="btn hidden" id="next" onclick="nextQ()">Avanti ➜</button>
+</div>
+<div id="end" class="hidden">
+<div class="big" id="emoji">🏆</div>
+<h1>Risultato Finale</h1>
+<div class="score" id="final"></div>
+<div class="title" id="rank"></div>
+<p class="sub" id="msg"></p>
+<button class="btn" onclick="startGame()">🔄 Ricomincia</button>
+</div>
+</div>
+<script>
+const Q=[
+{q:"In quale giorno si festeggia il Natale?",o:["25 dicembre","24 dicembre","26 dicembre","1 gennaio"],a:0,e:"Il Natale si celebra il 25 dicembre, giorno della nascita di Gesù."},
+{q:"Chi porta i doni ai bambini la notte di Natale?",o:["Babbo Natale","La Befana","Il Coniglio Pasquale","San Valentino"],a:0,e:"Babbo Natale consegna i regali viaggiando sulla sua slitta trainata dalle renne."},
+{q:"Come si chiama la renna dal naso rosso?",o:["Rudolph","Cometa","Cupido","Fulmine"],a:0,e:"Rudolph è la renna più famosa, con il naso rosso luminoso."},
+{q:"Quale canzone dice 'Jingle bells, jingle bells'?",o:["Jingle Bells","Silent Night","White Christmas","Feliz Navidad"],a:0,e:"Jingle Bells, scritta nel 1857, è una delle canzoni natalizie più note."},
+{q:"Cosa si appende sopra il camino per i regali?",o:["Le calze","I cappelli","Le sciarpe","I guanti"],a:0,e:"Le calze natalizie vengono riempite di dolci e piccoli doni."},
+{q:"Qual è l'albero simbolo del Natale?",o:["L'abete","La quercia","Il pino marittimo","L'ulivo"],a:0,e:"L'abete sempreverde simboleggia la vita eterna."},
+{q:"In Italia, cosa si mangia tipicamente a Natale?",o:["Panettone","Colomba","Tiramisù","Cannoli"],a:0,e:"Il panettone è il dolce natalizio milanese più famoso."},
+{q:"Chi ha scritto 'A Christmas Carol' (Canto di Natale)?",o:["Charles Dickens","William Shakespeare","Jane Austen","Mark Twain"],a:0,e:"Dickens lo pubblicò nel 1843, con il celebre Ebenezer Scrooge."},
+{q:"Quante renne trainano la slitta di Babbo Natale (con Rudolph)?",o:["9","8","7","12"],a:0,e:"Sono 9: 8 classiche più Rudolph."},
+{q:"Dove vive Babbo Natale secondo la tradizione?",o:["Polo Nord","Polo Sud","Lapponia o Polo Nord","Groenlandia soltanto"],a:0,e:"La sua casa e fabbrica di giocattoli si trovano al Polo Nord."},
+{q:"Quale pianta è simbolo di baci a Natale?",o:["Il vischio","L'agrifoglio","La stella di Natale","Il pino"],a:0,e:"Baciarsi sotto il vischio porta fortuna secondo la tradizione."},
+{q:"'Astro del ciel' è la versione italiana di quale canto?",o:["Stille Nacht (Silent Night)","Jingle Bells","O Christmas Tree","Adeste Fideles"],a:0,e:"Stille Nacht fu composta in Austria nel 1818."},
+{q:"Cosa rappresenta la stella in cima all'albero?",o:["La Stella di Betlemme","La Stella Polare","Venere","Una cometa generica"],a:0,e:"Ricorda la stella che guidò i Re Magi a Betlemme."},
+{q:"Quanti erano i Re Magi?",o:["3","2","4","5"],a:0,e:"Gaspare, Melchiorre e Baldassarre portarono oro, incenso e mirra."},
+{q:"In quale paese è nata la tradizione dell'albero di Natale moderno?",o:["Germania","Italia","Francia","Spagna"],a:0,e:"La tradizione si diffuse dalla Germania nel XVI secolo."},
+{q:"Cosa si fa a Capodanno sotto il vischio?",o:["Ci si bacia","Si brinda soltanto","Si balla","Si dorme"],a:0,e:"È un'usanza di buon auspicio per il nuovo anno."},
+{q:"Quale dolce italiano alternativo al panettone contiene canditi e glassa?",o:["Pandoro","Panforte","Zelten","Struffoli"],a:0,e:"Il pandoro è originario di Verona ed è senza canditi."},
+{q:"Come si chiama il pupazzo di neve nella canzone 'Frosty the...'?",o:["Snowman","Santa","Reindeer","Elf"],a:0,e:"Frosty the Snowman è un classico natalizio americano."},
+{q:"Che colore ha tradizionalmente il vestito di Babbo Natale?",o:["Rosso","Verde","Blu","Bianco"],a:0,e:"Il rosso è diventato il suo colore simbolo nel XX secolo."},
+{q:"Il 6 gennaio in Italia arriva...",o:["La Befana","Babbo Natale","San Nicola","La Befana e i Re Magi"],a:0,e:"La Befana porta dolci o carbone ai bambini la notte dell'Epifania."}
+];
+let i=0,score=0,time=20,timer=null,locked=false;
+const $=id=>document.getElementById(id);
+function snow(){for(let n=0;n<60;n++){let s=document.createElement('div');s.className='snow';s.textContent='❄';s.style.left=Math.random()*100+'vw';s.style.fontSize=(10+Math.random()*18)+'px';s.style.opacity=.5+Math.random()*.5;s.style.animationDuration=(5+Math.random()*8)+'s';s.style.animationDelay=(-Math.random()*8)+'s';document.body.appendChild(s)}}
+snow();
+function startGame(){i=0;score=0;$('start').classList.add('hidden');$('end').classList.add('hidden');$('game').classList.remove('hidden');show()}
+function show(){locked=false;time=20;$('explain').classList.add('hidden');$('next').classList.add('hidden');
+$('count').textContent='Domanda '+(i+1)+' / '+Q.length;$('score').textContent='⭐ Punti: '+score;
+$('pbar').style.width=(i/Q.length*100)+'%';$('question').textContent=Q[i].q;
+let box=$('options');box.innerHTML='';
+Q[i].o.forEach((t,idx)=>{let b=document.createElement('button');b.className='opt';b.textContent='ABCD'[idx]+') '+t;b.onclick=()=>answer(idx,b);box.appendChild(b)});
+clearInterval(timer);tick();timer=setInterval(tick,1000)}
+function tick(){$('timer').textContent='⏱ '+time+'s';$('tbar').style.width=(time/20*100)+'%';if(time<=0){clearInterval(timer);if(!locked)answer(-1,null)}time--}
+function answer(idx,btn){if(locked)return;locked=true;clearInterval(timer);
+let correct=Q[i].a;let opts=document.querySelectorAll('.opt');
+opts.forEach((b,n)=>{b.disabled=true;if(n===correct)b.classList.add('ok')});
+if(idx===correct){score+=10;$('explain').innerHTML='✅ <b>Esatto!</b> '+Q[i].e}
+else{if(btn)btn.classList.add('no');$('explain').innerHTML=(idx===-1?'⏰ <b>Tempo scaduto!</b> ':'❌ <b>Sbagliato!</b> ')+Q[i].e}
+$('score').textContent='⭐ Punti: '+score;$('explain').classList.remove('hidden');
+$('next').textContent=i===Q.length-1?'Vedi Risultato 🏆':'Avanti ➜';$('next').classList.remove('hidden')}
+function nextQ(){i++;if(i<Q.length)show();else end()}
+function end(){$('game').classList.add('hidden');$('end').classList.remove('hidden');
+let max=Q.length*10,ok=score/10;$('final').textContent=score+' / '+max;
+let r,m,e;
+if(ok>=18){r='🎅 Babbo Natale in Persona!';m='Conosci il Natale come nessun altro!';e='🏆'}
+else if(ok>=14){r='🦌 Renna Esperta';m='Ottimo lavoro, quasi perfetto!';e='🎄'}
+else if(ok>=10){r='🧝 Elfo Aiutante';m='Buon risultato, continua così!';e='⭐'}
+else if(ok>=5){r='☃️ Pupazzo di Neve';m='Non male, ma puoi migliorare!';e='☃️'}
+else{r='🎁 Pacchetto da Scartare';m='Riprova: la magia del Natale ti aspetta!';e='🎁'}
+$('rank').textContent=r;$('msg').textContent='Hai risposto correttamente a '+ok+' domande su '+Q.length+'. '+m;$('emoji').textContent=e}
+</script>
+</body>
+</html>
